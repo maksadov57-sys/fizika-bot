@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rash Tizimi</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f4f6f9; margin: 0; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px;}
+        h3 { margin-top: 0; color: #333; text-align: center; }
+        label { display: block; margin-top: 15px; color: #666; font-size: 14px; font-weight: bold;}
+        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; font-size: 16px;}
+        button { width: 100%; padding: 12px; background-color: #7995b5; color: white; border: none; border-radius: 5px; font-size: 16px; margin-top: 15px; cursor: pointer;}
+        button.red { background-color: #d9534f; }
+        button.green { background-color: #5cb85c; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="card">
+        <h3>Tizimga kirish</h3>
+        <label>Ism</label>
+        <input type="text" id="ism" placeholder="Ismingiz...">
+        <label>Familiya</label>
+        <input type="text" id="familiya" placeholder="Familiyangiz...">
+        <label>Rolni tanlang</label>
+        <select id="rol">
+            <option value="oquvchi">O'quvchi</option>
+            <option value="oqituvchi">O'qituvchi</option>
+        </select>
+        <button onclick="tizimgaKirish()">Tizimga kirish</button>
+    </div>
+
+    <div id="ustoz-screen" class="hidden">
+        <div class="card">
+            <h3 id="ustoz-ism">Ustoz Paneli</h3>
+            <button class="green" onclick="ekranOchish('add-test-screen')">Test qo'shish (Rasm/PDF) ➕</button>
+            <button onclick="alert('Hali statistika shakllanmadi')">Statistika va Natijalar 📊</button>
+            <button class="red" onclick="ekranOchish('stop-test-screen')">Jarayondagi testni to'xtatish 🛑</button>
+        </div>
+    </div>
+
+    <div id="add-test-screen" class="hidden card">
+        <h3>Yangi test yaratish</h3>
+        <label>Test kodi:</label>
+        <input type="text" id="test-kodi" placeholder="Masalan: FIZIKA2026">
+        <label>Fayl yuklang (PDF/Rasm):</label>
+        <input type="file" id="test-fayl" accept=".pdf, image/*">
+        <label>To'g'ri javoblar:</label>
+        <input type="text" id="test-javoblar" placeholder="a,b,c,d,a...">
+        <button class="green" onclick="testniSaqlash()">Testni ishga tushirish 🚀</button>
+        <button class="red" onclick="ekranOchish('ustoz-screen')">Orqaga</button>
+    </div>
+
+    <div id="stop-test-screen" class="hidden card">
+        <h3>Testni to'xtatish</h3>
+        <label>Test kodini kiriting:</label>
+        <input type="text" id="stop-test-kodi" placeholder="Test kodi...">
+        <button class="red" onclick="testniToxtatish()">To'xtatish va Statistikani olish 📊</button>
+        <button onclick="ekranOchish('ustoz-screen')">Orqaga</button>
+    </div>
+
+    <div id="oquvchi-screen" class="hidden">
+        <div class="card">
+            <h3 id="oquvchi-ism">O'quvchi Paneli</h3>
+            <label>Test kodini kiriting:</label>
+            <input type="text" id="kiritilgan-kod" placeholder="Test kodi...">
+            <button class="green" onclick="alert('Test boshlandi!')">Testni boshlash ✍️</button>
+            <button onclick="alert('Sizning natijalaringiz...')">Mening natijalarim 📈</button>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand(); 
+
+        function ekranOchish(ekranId) {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('ustoz-screen').classList.add('hidden');
+            document.getElementById('add-test-screen').classList.add('hidden');
+            document.getElementById('stop-test-screen').classList.add('hidden');
+            document.getElementById('oquvchi-screen').classList.add('hidden');
+            document.getElementById(ekranId).classList.remove('hidden');
+        }
+
+        function tizimgaKirish() {
+            let ism = document.getElementById("ism").value;
+            let fam = document.getElementById("familiya").value;
+            let rol = document.getElementById("rol").value;
+            if (ism === "" || fam === "") { alert("To'ldiring!"); return; }
+            if (rol === 'oqituvchi') {
+                document.getElementById('ustoz-ism').innerText = "Ustoz: " + ism;
+                ekranOchish('ustoz-screen');
+            } else {
+                document.getElementById('oquvchi-ism').innerText = "O'quvchi: " + ism;
+                ekranOchish('oquvchi-screen');
+            }
+        }
+
+        function testniSaqlash() {
+            let kod = document.getElementById("test-kodi").value;
+            if(kod === "") { alert("Kodni kiriting!"); return; }
+            alert("Test bazaga qo'shildi! Kod: " + kod);
+            ekranOchish('ustoz-screen');
+        }
+
+        function testniToxtatish() {
+            let kod = document.getElementById("stop-test-kodi").value;
+            if (kod === "") { alert("Kodni kiriting!"); return; }
+            alert("✅ " + kod + " test to'xtatildi!");
+            ekranOchish('ustoz-screen');
+        }
+    </script>
+</body>
+</html>
